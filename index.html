@@ -611,6 +611,34 @@ body.oncover{overflow:hidden}
 @keyframes nudge{0%,100%{transform:translateX(6px)}50%{transform:translateX(-10px)}}
 @keyframes fadeArr{0%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fcover .arr,.fcover .arr i,.fcover .sky i{animation:none!important}.fcover .arr i{opacity:1}}
+/* ===== schede di dettaglio ===== */
+.sheet{z-index:50}
+.bs{padding-top:0}
+.bs .grab{position:sticky;top:0;z-index:2;margin:0 -20px;padding:10px 0 8px;background:transparent;width:auto;height:auto}
+.bs .grab::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.7);margin:0 auto;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.dimg{position:relative;margin:-23px -20px 0;aspect-ratio:16/10;background:var(--c);overflow:hidden}
+.dimg .ph-scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:dfade .5s ease}
+@keyframes dfade{from{opacity:0;transform:scale(1.04)}}
+.dimg .dload{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:dshim 1.1s linear infinite}
+@keyframes dshim{from{background-position:-50% 0}to{background-position:150% 0}}
+.dtxt{padding-top:14px}
+.dtxt h3{font-family:"Playfair Display",Georgia,serif;font-size:24px;line-height:1.15;margin:0}
+.dzh{font-size:17px;color:var(--muted);margin-top:4px;letter-spacing:1px}
+.dsec2{margin-top:12px}
+.dsec2 b{display:block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+.dsec2 p{font-size:15px;line-height:1.55;color:var(--text)}
+.dtxt .tip{margin-top:12px;font-size:14.5px}
+.dsrc{font-size:11px;color:var(--muted);margin-top:10px}
+.bs{max-height:88vh}
+.tl .stop.tap{cursor:pointer}
+.tl .stop .go{margin-left:6px;color:var(--muted);font-weight:400}
+.tl .stop:has(.sthumb){grid-template-columns:58px 1fr 54px}
+.sthumb{width:54px;height:54px;border-radius:12px;background:var(--chip) center/cover no-repeat;align-self:start;margin-top:2px;opacity:0;transition:opacity .4s}
+.sthumb.has{opacity:1}
+#v-giorno .mini.tap{cursor:pointer}
+#v-giorno .mini.tap::after{content:"›";margin-left:auto;color:var(--muted);font-size:20px;align-self:center}
+#v-giorno .mini.tap:active{background:var(--chip)}
 </style>
 </head>
 <body>
@@ -1684,7 +1712,6 @@ if(window.MutationObserver){
 
 /* interazioni */
 document.addEventListener("click",function(e){
- var st=e.target.closest(".tl .stop");if(st&&!e.target.closest("a,button")){st.classList.toggle("open");buzz();return}
  var th=e.target.closest("[data-theme-set]");if(th){TH=th.getAttribute("data-theme-set");W("bubini-theme",TH);applyTheme();[].forEach.call(document.querySelectorAll("[data-theme-set]"),function(b){b.setAttribute("aria-pressed",b===th?"true":"false")});buzz();return}
  var gc=e.target.closest(".gcard");if(gc){[].forEach.call(document.querySelectorAll(".gcard .scene"),function(s){s.style.viewTransitionName=""});var s2=gc.querySelector(".scene");if(s2)s2.style.viewTransitionName="hero"}
  if(e.target.closest(".tabs a"))buzz();
@@ -1722,6 +1749,169 @@ var skipVT=false;
 })();
 /* si apre sempre dalla copertina */
 if(location.hash&&location.hash!=="#copertina"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+
+/* ===================== SCHEDE DI DETTAGLIO ===================== */
+/* [voci Wikipedia (en) da provare in ordine, cos'è in italiano] */
+var INFO={
+"Bagagli in hotel":[[],"Il Green World ZhongXiao è un hotel moderno sulla Zhongxiao East Road, a Da’an, vicino alla metro Zhongxiao Dunhua: una delle zone più comode di Taipei, piena di locali, negozi e ristoranti aperti fino a tardi."],
+"Pranzo a Wanhua":[["Lu rou fan","Minced pork rice"],"Wanhua è il quartiere più antico di Taipei e quello delle tavole calde storiche: piatti semplici, economici e buonissimi, come il lu rou fan."],
+"Pranzo a Dadaocheng":[[],"Dadaocheng è pieno di banchi e piccoli locali storici: zuppe di pesce, noodles, riso con anatra o maiale, spesso con decenni di storia."],
+"Cena importante":[[],"La serata speciale del viaggio, a Xinyi, il quartiere dei grattacieli intorno al Taipei 101. Il ristorante è ancora da scegliere e prenotare."],
+"Atterraggio a Taoyuan T2":[["Taoyuan International Airport"],"L’aeroporto internazionale di Taipei, a circa 40 km dalla città. Il Terminal 2 è quello di EVA Air: arrivi al piano terra, con negozi 24 ore, cambio valuta e il 7-Eleven dove comprare la EasyCard."],
+"Din Tai Fung, Xinyi Road":[["Din Tai Fung"],"La catena di ravioli più famosa al mondo, nata a Taipei. La sede di Xinyi Road è quella storica. Specialità: gli xiaolongbao, ravioli al vapore con dentro carne e brodo caldo, piegati a mano davanti a voi dietro una vetrata."],
+"Yongkang Street e Da’an Park":[["Yongkang Street","Daan Forest Park"],"Yongkang Street è una via tranquilla di sale da tè, negozietti di design e locali storici, la zona più “da passeggio” del centro. Da’an Park, poco lontano, è il Central Park di Taipei: alberi, laghetti con aironi e tartarughe, gente che fa tai chi."],
+"Massaggio ai piedi":[["Reflexology"],"Il massaggio ai piedi taiwanese è riflessologia: si premono punti precisi della pianta che, secondo la medicina cinese, corrispondono agli organi. Si fa in poltrona, vestiti, con i piedi a bagno prima. È forte e a tratti doloroso, ma si esce leggeri."],
+"Ciyou Temple e Raohe":[["Raohe Street Night Market","Ciyou Temple"],"Il Ciyou Temple è un tempio a più piani del 1753 dedicato a Mazu, la dea del mare, tutto decorato e illuminato la sera. Dal suo portone parte il Raohe Night Market: una sola via di 600 metri piena di bancarelle di cibo, giochi e piccoli negozi."],
+"Longshan Temple":[["Bangka Lungshan Temple","Longshan Temple"],"Il tempio più famoso di Taipei, fondato nel 1738. È un tempio “misto”: buddista e taoista insieme, con più di cento divinità, dalla dea della misericordia Guanyin al dio dell’amore. Non è un museo: è pieno di fedeli che pregano, offrono fiori e frutta e bruciano incenso."],
+"Herb Alley":[[],"Un vicoletto accanto a Longshan Temple dove da più di un secolo si vendono erbe medicinali fresche e secche. I negozianti preparano infusi amari e tè alle erbe, un tempo prescritti dai monaci del tempio."],
+"Bopiliao":[["Bopiliao Historic Block"],"Una via di case in mattoni rossi di fine Ottocento e inizio Novecento, rimasta quasi intatta. Racconta la Taipei di epoca Qing e giapponese: botteghe, porticati, insegne d’epoca. È gratuita e ospita piccole mostre."],
+"Ximending":[["Ximending"],"Il quartiere pedonale dei giovani, la Shibuya di Taipei: negozi di moda, sale giochi su più piani, interi negozi di claw machine, street food, artisti di strada. Al centro c’è la Red House, un mercato ottagonale in mattoni del 1908."],
+"Centro di battuta a Ximending":[["Batting cage"],"Gabbie da baseball dove una macchina vi lancia palline a velocità diverse e voi provate a colpirle con la mazza. Il baseball a Taiwan è lo sport nazionale. Si paga a gettoni, si sceglie la velocità e non serve esperienza."],
+"Cena in un rè chǎo (熱炒)":[[],"Il rè chǎo (“saltato caldo”) è la trattoria taiwanese per eccellenza: tavoli di plastica, rumore, piatti saltati al wok in pochi minuti e birra ghiacciata. Quasi tutti i piatti costano uguale (~NT$150): se ne ordinano tanti da dividere."],
+"Tee Time, simulatore di golf":[["Golf simulator"],"Un simulatore di golf: si tira con mazze e palline vere contro uno schermo che ricostruisce campi famosi e calcola volo e distanza. Si gioca a nove buche in saletta, con musica e da bere."],
+"Treno per Houtong":[["Taiwan Railway"],"Treno locale delle ferrovie taiwanesi (TRA) verso la costa est. Si paga passando la EasyCard ai tornelli, come in metro."],
+"Houtong, il villaggio dei gatti":[["Houtong Cat Village","Houtong"],"Un ex villaggio di minatori di carbone, quasi abbandonato negli anni ’90, che è rinato grazie ai gatti: oggi ce ne sono decine, curati dai volontari, che dormono su scale, tetti e muretti. C’è anche un piccolo museo della miniera."],
+"Pingxi Line fino a Shifen":[["Pingxi line"],"Un trenino a binario unico costruito nel 1921 per il carbone. Oggi attraversa una valle verde fermandosi in paesini con i binari in mezzo alle case. È una delle ferrovie più fotogeniche di Taiwan."],
+"Shifen e le lanterne":[["Shifen Old Street","Sky lantern","Shifen Station"],"Un paesino dove il treno passa letteralmente in mezzo alla via dei negozi. Qui si fanno volare le lanterne di carta: ci scrivete sopra i desideri con il pennello, accendete lo stoppino e la lanterna sale in cielo. Ogni colore ha un significato."],
+"Cascata di Shifen":[["Shifen Waterfall"],"La cascata più larga di Taiwan, alta 20 metri e larga 40, chiamata la “piccola Niagara”. Si raggiunge a piedi dal paese con un sentiero facile e un ponte sospeso."],
+"Jiufen al tramonto":[["Jiufen"],"Un paese di cercatori d’oro arrampicato sulla montagna, con vista sul mare. Le sue scalinate strette, le case da tè di legno e le lanterne rosse lo hanno reso famoso: sembra uscito da un film di Miyazaki. Al tramonto si accendono le lanterne."],
+"Bus 1062 per Taipei":[[],"Autobus diretto da Jiufen a Taipei. Si sale alla fermata in fondo a Old Street, si paga con la EasyCard e scende a Zhongxiao Fuxing, vicino all’hotel."],
+"Fu Hang Dou Jiang":[["Soy milk"],"La colazione più famosa di Taipei, con riconoscimento Michelin Bib Gourmand. Al primo piano di un vecchio mercato si fa la coda per il latte di soia (dolce o salato) e il shaobing, una focaccia croccante cotta sulle pareti del forno."],
+"Dihua Street":[["Dihua Street"],"La via più antica di Taipei, nel quartiere di Dadaocheng. Palazzi dei mercanti dell’Ottocento con facciate decorate, botteghe di erbe medicinali, tè, funghi secchi e frutta secca. Oggi tra le botteghe ci sono anche caffè e negozi di design."],
+"Xia-Hai City God Temple":[["Taipei Xia-Hai City God Temple"],"Un tempio minuscolo ma famosissimo: qui si prega Yue Lao, il “vecchio sotto la luna”, il dio che lega le persone destinate a stare insieme con un filo rosso invisibile. Migliaia di coppie tornano a ringraziarlo dopo il matrimonio."],
+"Raccolta delle fragole":[["Strawberry"],"A Baishihu, sulle colline sopra Taipei, ci sono fattorie dove da dicembre a maggio si raccolgono le fragole da soli, sotto serra. Vi danno un cestino e le forbici, e alla fine si paga a peso."],
+"Baishihu Suspension Bridge":[[],"Un ponte pedonale viola lungo 116 metri sopra una valle verde, sulle colline di Neihu. La struttura imita la spina dorsale di un drago. Intorno ci sono fattorie, sentieri e piccoli caffè."],
+"Sentiero tra le fattorie":[[],"Un sentiero facile e lastricato tra orti, serre di fragole e boschetti, che porta a un laghetto e a due grandi alberi intrecciati chiamati “marito e moglie”."],
+"Bishan Temple al tramonto":[[],"Un tempio taoista costruito sul fianco della montagna, dedicato al Re Kaizhang. Dalla grande terrazza si vede tutta Taipei, con il 101 al centro: al tramonto la città si accende sotto di voi."],
+"Night market di Ningxia":[["Ningxia Night Market"],"Un night market piccolo, compatto e tutto dedicato al cibo, amato dai taiwanesi più che dai turisti. Diverse bancarelle hanno il riconoscimento Michelin. Ci si muove in una sola via con le bancarelle al centro."],
+"HSR per Tainan":[["Taiwan High Speed Rail"],"L’alta velocità taiwanese, costruita con la tecnologia dei treni proiettile giapponesi. Fa Taipei–Tainan in circa 1 ora e 45. Carrozze silenziose e puntualissime."],
+"Trenino Shalun fino a Tainan centro":[["Shalun line"],"Un trenino che collega in 25 minuti la stazione dell’alta velocità, fuori città, alla stazione centrale di Tainan."],
+"Zuppa di manzo":[[],"La colazione tipica di Tainan: fettine di manzo crudo freschissimo, macellato all’alba, su cui si versa brodo bollente che le cuoce al momento. Si accompagna con riso e zenzero."],
+"Chihkan Tower":[["Chihkan Tower"],"Era un forte olandese del 1653, chiamato Provintia. Sulle sue rovine i cinesi costruirono padiglioni tradizionali con tetti curvi rossi. Davanti ci sono nove stele di pietra portate da tartarughe giganti."],
+"Grand Matsu Temple":[["Grand Matsu Temple"],"Era il palazzo dell’ultimo principe della dinastia Ming fuggito a Taiwan. Nel 1684 fu trasformato nel primo tempio ufficiale dedicato a Mazu, la dea del mare protettrice dei pescatori."],
+"Hayashi Department Store":[["Hayashi Department Store"],"Il primo grande magazzino di Tainan, aperto dai giapponesi nel 1932 e restaurato. Ha ancora l’ascensore d’epoca. Oggi vende design e prodotti taiwanesi; sul tetto c’è un piccolo santuario shintoista."],
+"Danzai noodles":[["Danzai noodles"],"Il piatto simbolo di Tainan, inventato nel 1895 da un pescatore che nella stagione dei tifoni vendeva noodles portando due ceste su un bastone. Piccola ciotola di noodles con ragù di maiale, gamberetto e brodo."],
+"Anping Fort e Tree House":[["Anping Old Fort","Fort Zeelandia (Taiwan)","Anping Tree House"],"Anping Fort è Fort Zeelandia, il forte costruito dagli olandesi nel 1624: il primo edificio “occidentale” di Taiwan, di cui resta il muro originale in mattoni. Lì vicino c’è la Tree House: un vecchio magazzino britannico completamente avvolto dalle radici di un baniano."],
+"Anping Old Street":[["Anping Old Street"],"La via più antica di Taiwan, nel porto di Anping: bancarelle di dolci, torte di gamberi, frittelle di ostriche e souvenir."],
+"Shennong Street al tramonto":[["Shennong Street"],"Una stradina di case di legno di epoca Qing, un tempo vicina al porto. È stata recuperata ed è piena di piccoli bar, gallerie e negozi. La sera è illuminata da lanterne colorate."],
+"National Palace Museum":[["National Palace Museum"],"Uno dei musei più importanti al mondo per l’arte cinese: quasi 700.000 pezzi della collezione degli imperatori, portati a Taiwan nel 1949. Tra i più famosi il cavolo di giada (una giada intagliata a forma di cavolo cinese con due insetti) e la pietra a forma di pezzo di carne."],
+"Pranzo nella Old Street":[["Tamsui Old Street"],"La via principale di Tamsui lungo il fiume: bancarelle di specialità locali, sale giochi vintage e negozi di dolci."],
+"Fort San Domingo":[["Fort San Domingo"],"Forte costruito dagli spagnoli nel 1628, poi preso dagli olandesi e usato dagli inglesi come consolato fino al 1972. Accanto c’è la residenza del console in mattoni rossi, con giardino e vista sulla foce del fiume."],
+"Oxford College":[["Aletheia University","Oxford College (Aletheia University)"],"Il primo college di stile occidentale di Taiwan, fondato nel 1882 dal missionario canadese George Mackay con soldi raccolti a Oxford, in Canada. Edificio in mattoni con decorazioni cinesi."],
+"In bici lungo il fiume fino a Fisherman’s Wharf":[["Tamsui Fisherman's Wharf"],"Il porto turistico di Tamsui, alla foce del fiume, con il Lover’s Bridge: un ponte pedonale bianco a forma di vela, famoso per il tramonto. Ci si arriva con una pista ciclabile piatta lungo l’acqua."],
+"Traghetto per il molo di Tamsui":[[],"Battello che collega Fisherman’s Wharf al centro di Tamsui in un quarto d’ora, lungo la foce del fiume."],
+"Tramonto sul lungofiume di Tamsui":[["Tamsui District"],"Il lungofiume di Tamsui è il punto più famoso di Taipei per il tramonto: il sole scende dietro la montagna Guanyin, sull’altra sponda."],
+"Jimmy Carr: Laughs Funny":[[],"Spettacolo di stand-up comedy in inglese del comico britannico, famoso per le battute rapidissime e molto scorrette. Si tiene nell’auditorium dell’Università di tecnologia di Taipei."],
+"Cena da Ichiran, sede A11":[["Ichiran","Ichiran (restaurant)"],"La catena giapponese di ramen tonkotsu che già conoscete, con i box individuali e il foglietto per scegliere brodo, piccante e cottura."],
+"Le Kief, speakeasy":[[],"Un bar nascosto ispirato al film Kingsman: si entra da una finta sartoria. Cocktail d’autore in un ambiente da club inglese."],
+"Uber fino a Feicui Bay":[[],"Feicui Bay, la “baia di giada”, è una spiaggia sulla costa nord, a circa 50 minuti dal centro."],
+"Wanli UFO Village":[["Futuro (house)","Sanzhi UFO houses"],"Un gruppo di case Futuro, progettate negli anni ’60 dal finlandese Matti Suuronen come chalet da sci leggeri a forma di disco volante. Furono costruite qui come villaggio vacanze mai decollato e oggi sono semi-abbandonate sulla spiaggia: un posto surreale."],
+"Pranzo al porto di Guihou":[[],"Un piccolo porto di pescatori: al mercato si sceglie pesce e frutti di mare dalle vasche e i ristoranti li cucinano subito, al vapore, fritti o saltati."],
+"Yehliu Geopark":[["Yehliu"],"Un promontorio dove vento e mare hanno scolpito la roccia in forme incredibili: “funghi” di pietra, una “testa della regina” che sembra Nefertiti, una “scarpa della fata”. Sembra di camminare su un altro pianeta."],
+"Dianji Temple e Miaokou":[["Miaokou Night Market","Keelung Miaokou Night Market"],"Il night market di Keelung, cresciuto davanti al Dianji Temple. È il più famoso di Taiwan per il pesce: granchi, ostriche, zuppe. Le bancarelle hanno lanterne gialle numerate."],
+"E7PLAY Sanchong":[[],"Un grande centro giochi aperto 24 ore: bowling con luci fluorescenti, freccette elettroniche, biliardo, sale giochi, cabine karaoke e poltrone massaggianti, tutto con un unico biglietto."],
+"Xingtian Temple":[["Xingtian Temple"],"Un tempio dedicato a Guan Yu, un generale divinizzato protettore dei commercianti. È diverso dagli altri: non si bruciano incenso né soldi di carta e i volontari in tunica blu fanno benedizioni e “letture della fortuna”. Nel sottopassaggio vicino ci sono gli indovini."],
+"Maokong Gondola":[["Maokong Gondola"],"Una funivia di 4 km che sale dallo zoo di Taipei alle colline di Maokong, coltivate a tè. Le cabine “Crystal” hanno il pavimento trasparente."],
+"Zhinan Temple":[["Zhinan Temple"],"Un grande complesso di templi sulla collina, a una fermata intermedia della funivia, dedicato a Lü Dongbin, uno degli Otto Immortali."],
+"Tè al tramonto":[["Tieguanyin"],"Le case da tè di Maokong servono il tè coltivato lì, soprattutto il Tieguanyin, un oolong tostato. Si fa la cerimonia del tè con piccole teiere, guardando Taipei che si illumina."],
+"Taipei 101, osservatorio":[["Taipei 101"],"Il grattacielo simbolo di Taiwan, 508 metri, il più alto del mondo dal 2004 al 2010. Ha la forma di un bambù e l’ascensore sale all’89° piano in 37 secondi. Dentro c’è l’enorme pendolo d’acciaio da 660 tonnellate che lo stabilizza durante terremoti e tifoni."],
+"Alchemy, poi Ounce":[[],"Due tra i cocktail bar più premiati di Taipei. Ounce è uno speakeasy: si entra da una porta nascosta dentro una caffetteria."],
+"Valigie ad A1 Taipei Main":[["Taoyuan Airport MRT"],"Alla stazione A1 dell’Airport MRT, a Taipei Main, si può fare il check-in e lasciare le valigie per il volo la mattina stessa, così si gira senza bagagli fino a sera."],
+"Chiang Kai-shek Memorial Hall":[["Chiang Kai-shek Memorial Hall"],"Un enorme monumento bianco con il tetto blu, dedicato al leader che guidò Taiwan dopo il 1949. È il simbolo della storia politica dell’isola. Ogni ora c’è il cambio della guardia, con soldati immobili e movimenti sincronizzati."],
+"Zuppa di noodles al manzo":[["Beef noodle soup"],"Il piatto nazionale di Taiwan: noodles spessi in un brodo scuro di manzo stufato per ore, con spezie e soia. Ogni anno c’è perfino un festival per scegliere la migliore."],
+"Guanghua Digital Plaza":[["Guanghua Digital Plaza"],"Un palazzo di sei piani dedicato all’elettronica: computer, componenti, fotocamere, console, accessori. Fuori, i chioschi riparano telefoni in pochi minuti."],
+"Souvenir":[["Pineapple cake"],"Il souvenir classico sono le torte all’ananas (fengli su), biscotti di pasta frolla ripieni di marmellata d’ananas. Ottimi anche tè oolong, salsa XO e bustine di bubble tea."],
+"Elephant Mountain":[["Xiangshan (Taipei)","Elephant Mountain (Taipei)"],"Una collina nella città, 20 minuti di scalini dalla metro Xiangshan, con la vista più famosa sul Taipei 101. In cima ci sono grandi massi su cui tutti salgono per la foto."],
+"Ultima cena da Ichiran":[["Ichiran","Ichiran (restaurant)"],"Ramen tonkotsu nei box individuali, nella sede principale di Taiwan."],
+"Volo BR095 per Milano":[["EVA Air"],"Il volo notturno EVA Air per Malpensa, con arrivo alle 6:50 del mattino."]
+};
+var FOOD={
+"Xiaolongbao da Din Tai Fung":[["Xiaolongbao"],"Ravioli al vapore con dentro carne e brodo. Si appoggiano sul cucchiaio, si buca la pasta, si beve il brodo e poi si mangia il resto con zenzero e aceto."],
+"Pane al pepe di Raohe":[["Hujiao bing","Pepper bun"],"Un panino croccante ripieno di maiale al pepe e cipollotto, cotto attaccato alle pareti di un forno di terracotta. Si mangia bollente."],
+"Zuppa di costine alle erbe":[[],"Costine di maiale cotte in un brodo scuro di erbe medicinali cinesi: profumato, un po’ amaro, perfetto in inverno."],
+"Lu rou fan":[["Lu rou fan","Minced pork rice"],"Riso bianco con sopra maiale tritato brasato in soia, zucchero e spezie, lucido e saporito. Il comfort food di Taiwan, costa pochissimo."],
+"Pollo ai tre bicchieri (三杯雞)":[["Three-cup chicken"],"Pollo cotto in pentola di coccio con un bicchiere di olio di sesamo, uno di salsa di soia e uno di vino di riso, con aglio, zenzero e basilico."],
+"Vermicelli di Ay-Chung":[["Oyster vermicelli"],"Vermicelli sottili in un brodo denso con trippa di maiale (o ostriche), aglio e coriandolo. Si mangiano in piedi sul marciapiede."],
+"Taiwan Beer":[["Taiwan Beer"],"La birra nazionale, chiara e leggera, fatta anche con riso. Si beve ghiacciata nei rè chǎo e nei night market."],
+"Ali di pollo ripiene di riso":[[],"Ali di pollo disossate, riempite di riso glutinoso saltato e grigliate: lo snack di Shifen."],
+"Palline di taro di Jiufen":[["Taro ball"],"Palline gommose di taro e patata dolce, servite in acqua zuccherata calda o con ghiaccio tritato. Il dolce simbolo di Jiufen."],
+"Salsiccia taiwanese":[["Taiwanese sausage","Xiangchang"],"Salsiccia di maiale dolce e grassa, grigliata sul carbone. Si mangia spesso con uno spicchio d’aglio crudo o dentro un “panino” di riso."],
+"Fu Hang Dou Jiang":[["Soy milk"],"Latte di soia caldo, dolce o salato (con aceto, che lo fa “cagliare”, e cipollotto), con focaccia croccante e frittata."],
+"Fragole appena raccolte":[["Strawberry"],"Le fragole di Taiwan sono grandi e dolcissime e la stagione è proprio l’inverno."],
+"Frittata di ostriche":[["Oyster omelette"],"Frittata con ostriche, uova e una pastella gommosa di fecola, coperta di salsa rosa dolce. Il piatto simbolo dei night market."],
+"Palline di taro di Ningxia":[["Taro ball"],"Qui sono fritte: palline croccanti di taro con dentro tuorlo d’uovo salato e mochi."],
+"Zuppa di manzo":[[],"Manzo crudo freschissimo cotto dal brodo bollente versato nella ciotola. Colazione tipica di Tainan."],
+"Danzai noodles":[["Danzai noodles"],"Piccola ciotola di noodles con ragù di maiale, gamberetto e brodo. Se ne mangiano due."],
+"Involtini di gamberi di Anping":[[],"Involtini croccanti ripieni di gamberi e carne, fritti e serviti con salsa e wasabi."],
+"Pane bara":[["Coffin bread"],"Una fetta spessa di pane fritto, scavata e riempita di zuppa cremosa di pollo e verdure, poi chiusa con il suo “coperchio”."],
+"Dim sum o caffè al museo":[["Dim sum"],"Il museo ha un ristorante con dim sum e piatti ispirati alle opere della collezione."],
+"Ramen di Ichiran":[["Tonkotsu ramen","Ramen"],"Ramen in brodo di ossa di maiale, con la salsa rossa piccante segreta. Il secondo giro di noodles (kaedama) si ordina dal box."],
+"A-gei":[["A-gei"],"Una fetta di tofu fritto scavata, riempita di vermicelli, chiusa con pasta di pesce e cotta al vapore con salsa piccante. Inventata a Tamsui nel 1965."],
+"Zuppa di polpette di pesce":[["Fish ball"],"Brodo leggero con polpette di pesce ripiene di carne, specialità di Tamsui."],
+"Cocktail da Le Kief":[[],"Cocktail d’autore in tema Kingsman."],
+"Pesce al porto di Guihou":[[],"Pesce e frutti di mare scelti dalle vasche e cucinati al momento."],
+"Ding bian cuo":[["Ding bian cuo","Dingbiancuo"],"Nastri di pasta di riso cotti sul bordo della pentola e poi immersi in un brodo di pesce, calamari e verdure. Specialità di Keelung."],
+"Panino “nutriente”":[[],"Pane fritto ripieno di uovo sodo, prosciutto, cetriolo, pomodoro e maionese dolce. Iconico al Miaokou."],
+"Brunch con calma":[[],"Taipei è piena di caffè per il brunch nel weekend, soprattutto nei vicoli di Zhongshan e Da’an."],
+"Tè di Maokong":[["Tieguanyin"],"Tieguanyin e baozhong coltivati sulle colline di Maokong."],
+"Alchemy e Ounce":[[],"Due tra i migliori cocktail bar di Taipei."],
+"Zuppa di noodles al manzo":[["Beef noodle soup"],"Il piatto nazionale: noodles spessi in brodo scuro di manzo stufato per ore."],
+"Torte all’ananas":[["Pineapple cake"],"Biscotti di pasta frolla ripieni di marmellata d’ananas: il souvenir per eccellenza."],
+"Ultimo tè alle perle":[["Bubble tea"],"Il bubble tea è nato a Taiwan negli anni ’80: tè al latte con palline gommose di tapioca da succhiare con la cannuccia larga."]
+};
+
+/* foto e testi da Wikipedia, con cache */
+var WKC=S("bubini-wk",{}),WKP={};
+function wkFetch(cands){var key=(cands||[]).join("|");if(!key)return Promise.resolve(null);if(WKC[key]!==undefined)return Promise.resolve(WKC[key]);if(WKP[key])return WKP[key];
+ var i=0;function next(){if(i>=cands.length)return Promise.resolve(null);var t=cands[i++];
+  return fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(t.replace(/ /g,"_"))).then(function(r){return r.ok?r.json():null}).then(function(j){
+   if(!j||j.type==="disambiguation"||(!j.thumbnail&&!j.extract))return next();
+   var o={img:j.thumbnail?j.thumbnail.source:null,url:j.content_urls&&j.content_urls.mobile?j.content_urls.mobile.page:null,title:j.title};
+   return fetch("https://en.wikipedia.org/w/api.php?action=query&prop=langlinks&lllang=it&format=json&origin=*&titles="+encodeURIComponent(j.title)).then(function(r){return r.json()}).then(function(q){var ps=q.query&&q.query.pages,it=null;for(var k in ps){var ll=ps[k].langlinks;if(ll&&ll[0])it=ll[0]["*"]}if(it)o.itUrl="https://it.m.wikipedia.org/wiki/"+encodeURIComponent(it.replace(/ /g,"_"));return o}).catch(function(){return o})}).catch(function(){return next()})}
+ WKP[key]=next().then(function(o){WKC[key]=o;W("bubini-wk",WKC);delete WKP[key];return o},function(){delete WKP[key];return null});return WKP[key]}
+function bigImg(u){return u?u.replace(/\/(\d+)px-/,"/800px-"):u}
+function photosUrl(q){return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q)}
+
+/* scheda */
+function openDetail(o){ensureBS();var bs=$("bs");
+ var chips=[];if(o.t)chips.push("🕐 "+o.t);if(o.dur)chips.push("⏱ "+o.dur);if(o.cost)chips.push("💰 "+o.cost);
+ var h='<div class="grab"></div><div class="dimg" id="dimg" style="--c:'+(o.c||"var(--accent)")+'">'+(o.scene?scene(o.scene).replace('class="scene"','class="ph-scene"'):'')+'<span class="dload"></span></div>';
+ h+='<div class="dtxt"><h3>'+o.n+'</h3>'+(o.zh?'<div class="dzh">'+o.zh+'</div>':'');
+ if(chips.length)h+='<div class="meta" style="margin:8px 0 4px">'+chips.map(function(c){return '<span>'+c+'</span>'}).join("")+'</div>';
+ if(o.what)h+='<div class="dsec2"><b>Cos’è</b><p>'+o.what+'</p></div>';
+ if(o.d)h+='<div class="dsec2"><b>'+(o.food?'Com’è':'Cosa fate')+'</b><p>'+o.d+'</p></div>';
+ if(o.x)h+='<div class="tip">💡 '+o.x+'</div>';
+ h+='<div class="acts" style="margin-top:14px">'+(o.zh?'<a class="act" href="'+mapUrl(o.zh)+'" target="_blank" rel="noopener">📍 Mappa</a><button class="act zh" data-zh="'+o.zh+'" data-it="'+o.n+'">🀄 Mostra al tassista</button>':'')+'<a class="act" href="'+photosUrl(o.q)+'" target="_blank" rel="noopener">📷 Altre foto</a><span id="dwk"></span></div><p class="dsrc" id="dsrc"></p></div>';
+ bs.innerHTML=h;bs.scrollTop=0;$("bsback").classList.add("on");bs.classList.add("on");
+ wkFetch(o.wk).then(function(w){var box=$("dimg");if(!box||bs.getAttribute("data-k")!==o.k)return;var ld=box.querySelector(".dload");if(ld)ld.remove();
+  if(w&&w.img){var im=new Image();im.alt=o.n;im.onload=function(){box.classList.add("has");box.appendChild(im)};im.src=bigImg(w.img)}
+  if(w&&(w.itUrl||w.url)){$("dwk").innerHTML='<a class="act" href="'+(w.itUrl||w.url)+'" target="_blank" rel="noopener">📖 Wikipedia</a>';$("dsrc").textContent=w.img?"Foto: Wikipedia / Wikimedia Commons":""}});
+ bs.setAttribute("data-k",o.k);
+}
+function stopDetail(n,i){var d=D[n-1],s=d.it[i],inf=INFO[s.n]||[[],""];
+ openDetail({k:"s"+n+"-"+i,n:s.n,zh:s.zh,t:s.t,dur:s.dur,cost:s.cost,d:s.d,x:s.x,what:inf[1],wk:inf[0],c:d.c,scene:n,q:(s.zh&&s.zh!==HOTEL.zh?s.zh:s.n)+" Taiwan"})}
+function foodDetail(n,i){var d=D[n-1],e=d.eat[i],inf=FOOD[e[0]]||[[],""];
+ openDetail({k:"f"+n+"-"+i,n:e[0],d:e[1],what:inf[1],wk:inf[0],c:d.c,scene:n,food:1,q:e[0]+" Taiwan cibo"})}
+
+/* miniature nella linea del tempo */
+var thObs=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;thObs.unobserve(e.target);var el=e.target,cands=JSON.parse(el.getAttribute("data-wk")||"[]");
+ wkFetch(cands).then(function(w){if(w&&w.img){el.style.backgroundImage="url('"+w.img+"')";el.classList.add("has")}})})},{rootMargin:"200px"}):null;
+function decorateDay(){var v=$("v-giorno"),n=lastDay,d=D[n-1];if(!d)return;
+ [].forEach.call(v.querySelectorAll(".tl .stop"),function(s,i){if(s.hasAttribute("data-i"))return;s.setAttribute("data-i",i);var st=d.it[i],inf=INFO[st.n];
+  var body=s.children[1];if(!body)return;
+  [].forEach.call(body.querySelectorAll(".exp,.more"),function(x){x.remove()});
+  if(inf&&inf[0].length&&thObs){var th=document.createElement("span");th.className="sthumb";th.setAttribute("data-wk",JSON.stringify(inf[0]));s.appendChild(th);thObs.observe(th)}
+  if(inf||st.x){s.classList.add("tap");var b=body.querySelector("b");if(b)b.insertAdjacentHTML("beforeend",'<span class="go">›</span>')}});
+ [].forEach.call(v.querySelectorAll(".mini"),function(m,i){if(m.closest(".dsticky"))return;m.classList.add("tap");m.setAttribute("data-food",i)});
+}
+if(window.MutationObserver)new MutationObserver(function(){decorateDay()}).observe($("v-giorno"),{childList:true,subtree:false});
+document.addEventListener("click",function(e){
+ var st=e.target.closest(".tl .stop");if(st&&!e.target.closest("a,button")&&st.hasAttribute("data-i")){e.stopPropagation();st.classList.remove("open");stopDetail(lastDay,+st.getAttribute("data-i"));buzz();return}
+ var fd=e.target.closest("#v-giorno .mini[data-food]");if(fd){foodDetail(lastDay,+fd.getAttribute("data-food"));buzz();return}
+},true);
+/* chiudere la scheda trascinando giù */
+(function(){var y0=0,drag=false;document.addEventListener("touchstart",function(e){var bs=e.target.closest&&e.target.closest("#bs");if(bs&&bs.scrollTop<=0){y0=e.touches[0].clientY;drag=true}},{passive:true});
+ document.addEventListener("touchend",function(e){if(!drag)return;drag=false;if(e.changedTouches[0].clientY-y0>90)closeBS()},{passive:true});})();
 
 window.addEventListener("hashchange",function(){navigate()});
 badge();clock();route();connect();
