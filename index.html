@@ -611,18 +611,6 @@ body.oncover{overflow:hidden}
 @keyframes nudge{0%,100%{transform:translateX(6px)}50%{transform:translateX(-10px)}}
 @keyframes fadeArr{0%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fcover .arr,.fcover .arr i,.fcover .sky i{animation:none!important}.fcover .arr i{opacity:1}}
-
-/* barra dei menu in alto (versione a schermo intero) */
-.tabs{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);padding-bottom:0}
-.tabs a{flex-direction:column;gap:2px;padding:7px 0 8px;font-size:11px;letter-spacing:.1px}
-.tabs a .i{font-size:20px;line-height:1}
-.tabs .badge{position:absolute;top:3px;left:50%;margin-left:6px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
-.top{top:calc(env(safe-area-inset-top,0px) + 45px)}
-body{padding-top:calc(56px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-body::before{display:none}
-:root{--stick:60px}
-main{padding-top:14px}
-
 </style>
 </head>
 <body>
@@ -1741,6 +1729,6 @@ badge();clock();route();connect();
 setInterval(function(){clock();if(!location.hash||location.hash==="#oggi")renderOggi()},60000);
 })();
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){var _rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(_rl)return;_rl=true;location.reload()});addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")r.update()})}).catch(function(){})})}</script>
 </body>
 </html>
