@@ -595,17 +595,18 @@ body.oncover{padding:0!important;overflow:hidden}
 body.oncover main{padding:0}
 .fcover{position:fixed;inset:0;z-index:30;background:#0b0f17;overflow:hidden}
 .fcover .bg{position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(28px) brightness(.55) saturate(1.2);transform:scale(1.1)}
-.fcover img{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);width:min(100%,calc((100vh - 230px) * .67));height:auto;border-radius:0 0 22px 22px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.fcover .frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 24px),calc((100vh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .67));border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.fcover .frame img{display:block;width:100%;height:auto}
 .fcover .sky{position:absolute;inset:0;pointer-events:none}
 .fcover .sky i{position:absolute;bottom:-30px;width:14px;height:18px;border-radius:40% 40% 30% 30%;background:radial-gradient(circle at 50% 60%,#ffe9a8,#f29b38 60%,#c8352b);box-shadow:0 0 14px 4px rgba(255,170,60,.45);animation:rise linear infinite;opacity:0}
-.fcover .cnt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);text-align:center;color:#f6e7c1}
-.fcover .cnt b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:64px;font-weight:900;line-height:1;text-shadow:0 0 28px rgba(255,190,90,.55)}
-.fcover .cnt span{font-size:16px;opacity:.9}
-.fcover .swipe{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);display:flex;align-items:center;justify-content:center;gap:10px;color:#f6e7c1;text-decoration:none;font-size:15px;font-weight:600;letter-spacing:.3px}
+.fcover .ov{position:absolute;left:0;right:0;bottom:0;padding:70px 16px 18px;background:linear-gradient(to top,rgba(8,12,20,.95),rgba(8,12,20,.6) 55%,rgba(8,12,20,0));text-align:center;color:#f6e7c1}
+.fcover .cnt b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:56px;font-weight:900;line-height:1;text-shadow:0 0 28px rgba(255,190,90,.55)}
+.fcover .cnt span{font-size:15px;opacity:.92}
+.fcover .swipe{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;color:#f6e7c1;text-decoration:none;font-size:14.5px;font-weight:600;letter-spacing:.3px}
 .fcover .arr{display:inline-flex;animation:nudge 1.6s ease-in-out infinite}
-.fcover .arr i{font-style:normal;font-size:24px;line-height:1;margin-right:-4px;animation:fadeArr 1.6s ease-in-out infinite}
+.fcover .arr i{font-style:normal;font-size:24px;line-height:1;margin-left:-4px;animation:fadeArr 1.6s ease-in-out infinite}
 .fcover .arr i:nth-child(2){animation-delay:.15s}.fcover .arr i:nth-child(3){animation-delay:.3s}
-@keyframes nudge{0%,100%{transform:translateX(6px)}50%{transform:translateX(-10px)}}
+@keyframes nudge{0%,100%{transform:translateX(-6px)}50%{transform:translateX(10px)}}
 @keyframes fadeArr{0%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fcover .arr,.fcover .arr i,.fcover .sky i{animation:none!important}.fcover .arr i{opacity:1}}
 
@@ -1710,10 +1711,10 @@ document.addEventListener("change",function(e){if(e.target.matches&&e.target.mat
 function renderCover(){var k=tripDay(),g=daysToGo(),t=twNow(),big,small;
  if(k){big="Giorno "+k;small="di 9 · "+D[k-1].title}else if(g>0){big=g;small=(g===1?'giorno':'giorni')+' alla partenza per Taipei'}else if(t.y===2027&&t.m===1&&t.d<=2){big="In volo";small="Atterraggio a Taoyuan alle 6:10"}else{big="Bentornati";small="Taiwan, gennaio 2027"}
  var sky='';for(var i=0;i<9;i++)sky+='<i style="left:'+(6+i*10.5)+'%;animation-duration:'+(9+i%4*2.5)+'s;animation-delay:-'+(i*1.7)+'s;--dx:'+((i%2?1:-1)*(10+i*3))+'px"></i>';
- $("v-cover").innerHTML='<div class="fcover" style="--img:url('+POSTER+')"><div class="bg"></div><img src="'+POSTER+'" alt="Il viaggio dei Bubini, Taiwan: due gatti in Vespa in un night market di Taipei"><div class="sky">'+sky+'</div><div class="cnt"><b>'+big+'</b><span>'+small+'</span></div><a class="swipe" href="#oggi" aria-label="Entra nell’app"><span class="arr"><i>‹</i><i>‹</i><i>‹</i></span>Scorri a sinistra</a></div>'}
+ $("v-cover").innerHTML='<div class="fcover" style="--img:url('+POSTER+')"><div class="bg"></div><div class="frame"><img src="'+POSTER+'" alt="Il viaggio dei Bubini, Taiwan: due gatti in Vespa in un night market di Taipei"><div class="sky">'+sky+'</div><div class="ov"><div class="cnt"><b>'+big+'</b><span>'+small+'</span></div><a class="swipe" href="#oggi" aria-label="Entra nell’app">Scorri a destra<span class="arr"><i>›</i><i>›</i><i>›</i></span></a></div></div></div>'}
 (function(){var sx=0,sy=0,v=$("v-cover");
  v.addEventListener("touchstart",function(e){var t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
- v.addEventListener("touchend",function(e){var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dx<-50&&Math.abs(dy)<80){buzz();location.hash="#oggi"}},{passive:true});
+ v.addEventListener("touchend",function(e){var t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dx>50&&Math.abs(dy)<80){buzz();location.hash="#oggi"}},{passive:true});
  document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"&&document.body.classList.contains("oncover"))location.hash="#oggi"});})();
 
 window.addEventListener("hashchange",function(){navigate()});
