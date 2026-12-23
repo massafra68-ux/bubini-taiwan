@@ -593,7 +593,7 @@ button:active,.dcard:active,.quick a:active,.prep a:active,.then a:active,.act:a
 body.oncover{overflow:hidden}
 
 .fcover{position:fixed;inset:0;z-index:30;background:rgba(11,15,23,1);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-.fcover .leaf{position:relative;transform-origin:100% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.fcover .leaf{position:relative;transform-origin:0% 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
 .fcover img{pointer-events:none;-webkit-user-drag:none}
 .fcover .bg{position:absolute;inset:-40px;background:var(--img) center/cover;filter:blur(28px) brightness(.55) saturate(1.2);transform:scale(1.1)}
 .fcover .frame{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);perspective:1600px;width:min(calc(100% - 24px),calc((100vh - 48px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * .67));}
@@ -606,9 +606,9 @@ body.oncover{overflow:hidden}
 .fcover .cnt span{font-size:15px;opacity:.92}
 .fcover .swipe{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;color:#f6e7c1;text-decoration:none;font-size:14.5px;font-weight:600;letter-spacing:.3px}
 .fcover .arr{display:inline-flex;animation:nudge 1.6s ease-in-out infinite}
-.fcover .arr i{font-style:normal;font-size:24px;line-height:1;margin-left:-4px;animation:fadeArr 1.6s ease-in-out infinite}
+.fcover .arr i{font-style:normal;font-size:24px;line-height:1;margin-right:-4px;animation:fadeArr 1.6s ease-in-out infinite}
 .fcover .arr i:nth-child(2){animation-delay:.15s}.fcover .arr i:nth-child(3){animation-delay:.3s}
-@keyframes nudge{0%,100%{transform:translateX(-6px)}50%{transform:translateX(10px)}}
+@keyframes nudge{0%,100%{transform:translateX(6px)}50%{transform:translateX(-10px)}}
 @keyframes fadeArr{0%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fcover .arr,.fcover .arr i,.fcover .sky i{animation:none!important}.fcover .arr i{opacity:1}}
 
@@ -1713,25 +1713,25 @@ document.addEventListener("change",function(e){if(e.target.matches&&e.target.mat
 function renderCover(){var k=tripDay(),g=daysToGo(),t=twNow(),big,small;
  if(k){big="Giorno "+k;small="di 9 · "+D[k-1].title}else if(g>0){big=g;small=(g===1?'giorno':'giorni')+' alla partenza per Taipei'}else if(t.y===2027&&t.m===1&&t.d<=2){big="In volo";small="Atterraggio a Taoyuan alle 6:10"}else{big="Bentornati";small="Taiwan, gennaio 2027"}
  var sky='';for(var i=0;i<9;i++)sky+='<i style="left:'+(6+i*10.5)+'%;animation-duration:'+(9+i%4*2.5)+'s;animation-delay:-'+(i*1.7)+'s;--dx:'+((i%2?1:-1)*(10+i*3))+'px"></i>';
- $("v-cover").innerHTML='<div class="fcover" style="--img:url('+POSTER+')"><div class="bg"></div><div class="frame"><div class="leaf"><img src="'+POSTER+'" alt="Il viaggio dei Bubini, Taiwan: due gatti in Vespa in un night market di Taipei"><div class="sky">'+sky+'</div><div class="ov"><div class="cnt"><b>'+big+'</b><span>'+small+'</span></div><a class="swipe" href="#oggi" aria-label="Entra nell’app">Scorri a destra<span class="arr"><i>›</i><i>›</i><i>›</i></span></a></div></div></div></div>'}
+ $("v-cover").innerHTML='<div class="fcover" style="--img:url('+POSTER+')"><div class="bg"></div><div class="frame"><div class="leaf"><img src="'+POSTER+'" alt="Il viaggio dei Bubini, Taiwan: due gatti in Vespa in un night market di Taipei"><div class="sky">'+sky+'</div><div class="ov"><div class="cnt"><b>'+big+'</b><span>'+small+'</span></div><a class="swipe" href="#oggi" aria-label="Entra nell’app"><span class="arr"><i>‹</i><i>‹</i><i>‹</i></span>Scorri a sinistra</a></div></div></div></div>'}
 
 
 /* copertina che si sfoglia */
 var skipVT=false;
 (function(){var v=$("v-cover"),x0=0,y0=0,t0=0,drag=false,ang=0,leaf=null,cov=null,w=1;
  function set(a,anim){ang=a;if(!leaf)return;leaf.style.transition=anim?"transform .5s cubic-bezier(.3,.7,.3,1)":"none";cov.style.transition=anim?"background-color .5s,backdrop-filter .5s":"none";
-  leaf.style.transform="perspective(1600px) rotateY("+a+"deg)";var k=Math.min(1,a/150);cov.style.setProperty("--k",k);cov.querySelector(".bg").style.opacity=1-k;cov.style.backgroundColor="rgba(11,15,23,"+(1-k)+")"}
+  leaf.style.transform="perspective(1600px) rotateY("+(-a)+"deg)";var k=Math.min(1,a/150);cov.style.setProperty("--k",k);cov.querySelector(".bg").style.opacity=1-k;cov.style.backgroundColor="rgba(11,15,23,"+(1-k)+")"}
  function open(){set(180,true);buzz();setTimeout(function(){skipVT=true;location.hash="#oggi"},460)}
  function close(){set(0,true)}
  window.coverOpen=open;
  v.addEventListener("pointerdown",function(e){leaf=v.querySelector(".leaf");cov=v.querySelector(".fcover");if(!leaf)return;drag=true;x0=e.clientX;y0=e.clientY;t0=Date.now();w=leaf.getBoundingClientRect().width||300;try{v.setPointerCapture(e.pointerId)}catch(_){}});
- v.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-x0;set(Math.max(0,Math.min(180,dx/w*190)),false)});
- function end(e){if(!drag)return;drag=false;var dx=e.clientX-x0,dt=Date.now()-t0,dy=Math.abs(e.clientY-y0);
+ v.addEventListener("pointermove",function(e){if(!drag)return;var dx=x0-e.clientX;set(Math.max(0,Math.min(180,dx/w*190)),false)});
+ function end(e){if(!drag)return;drag=false;var dx=x0-e.clientX,dt=Date.now()-t0,dy=Math.abs(e.clientY-y0);
   if(Math.abs(dx)<8&&dy<8&&dt<400){if(e.target.closest(".swipe"))open();else{set(28,true);setTimeout(close,320)}return}
   if(ang>70||(dx>40&&dt<300))open();else close()}
  v.addEventListener("pointerup",end);v.addEventListener("pointercancel",function(){drag=false;close()});
  v.addEventListener("click",function(e){if(e.target.closest(".swipe"))e.preventDefault()});
- document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"&&document.body.classList.contains("oncover")){leaf=v.querySelector(".leaf");cov=v.querySelector(".fcover");open()}});
+ document.addEventListener("keydown",function(e){if((e.key==="ArrowLeft"||e.key==="ArrowRight")&&document.body.classList.contains("oncover")){leaf=v.querySelector(".leaf");cov=v.querySelector(".fcover");open()}});
 })();
 /* si apre sempre dalla copertina */
 if(location.hash&&location.hash!=="#copertina"){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
