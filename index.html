@@ -1680,8 +1680,7 @@ if(window.MutationObserver){
  new MutationObserver(postGiorno).observe($("v-giorno"),{childList:true});
  new MutationObserver(postViaggio).observe($("v-viaggio"),{childList:true});
 }
-/* profondità dell'illustrazione */
-var pxR=0;window.addEventListener("scroll",function(){if(pxR)return;pxR=requestAnimationFrame(function(){pxR=0;var v=document.querySelector(".view.on");if(!v)return;var sc=v.querySelector(".dhead .scene");if(!sc)return;var y=window.scrollY;if(y<400)sc.style.transform="translateY("+(y*.35)+"px) scale("+(1+y*.0004)+")"})},{passive:true});
+
 
 /* interazioni */
 document.addEventListener("click",function(e){
