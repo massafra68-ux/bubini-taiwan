@@ -639,6 +639,14 @@ body.oncover{overflow:hidden}
 #v-giorno .mini.tap{cursor:pointer}
 #v-giorno .mini.tap::after{content:"›";margin-left:auto;color:var(--muted);font-size:20px;align-self:center}
 #v-giorno .mini.tap:active{background:var(--chip)}
+.picks{font-size:13px;margin-top:6px;color:var(--muted)}
+.picks a{color:var(--accent);font-weight:600;text-decoration:none}
+.pick{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.pick:last-child{border-bottom:0}
+.pick>div{flex:1;min-width:0}
+.pick strong{display:block;font-size:15px}
+.pick p{font-size:13.5px;color:var(--muted);margin-top:2px}
+.pick .act{flex-shrink:0;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -746,7 +754,7 @@ it:[
  {t:"13:30",n:"Ximending",d:"Arcade su più piani, negozi interi di claw machine, la Red House del 1908. Spuntino: i vermicelli di Ay-Chung, in piedi sul marciapiede.",zh:"西門町",s:1,dur:"3–4 h",x:"Le claw machine accettano monete da NT$10: cambiate alle macchinette dentro i negozi."},
  {t:"16:30",n:"Centro di battuta a Ximending",d:"Gabbie con la macchina lancia-palline a diverse velocità, all’ottavo piano dell’Eslite Spectrum. Nello stesso piano: poligono softair e altri giochi sportivi.",zh:"大聯盟棒壘球打擊場",s:1,dur:"45 min",cost:"~NT$30 ogni 20 lanci",x:"Partite dalla gabbia più lenta: anche quella è più difficile di quanto sembri. Non c’è istruttore, guardate come battono gli altri per un paio di minuti."},
  {t:"18:30",n:"Cena in un rè chǎo (熱炒)",d:"Trattoria rumorosa con piatti saltati al wok e birra Taiwan Beer ghiacciata: la cena dei taiwanesi dopo il lavoro.",zh:"熱炒",s:1,dur:"1,5 h",cost:"~NT$400–600 a testa",x:"I piatti costano quasi tutti uguale: ordinatene 4–5 da dividere. La birra si prende da soli dal frigo e si paga a fine cena."},
- {t:"21:00",n:"Tee Time, simulatore di golf",d:"Nove buche con un cocktail. Verificate l’indirizzo sul loro sito.",s:1,dur:"~1,5 h",cost:"da verificare"}],
+ {t:"21:00",n:"Tee Time, simulatore di golf",d:"Simulatori Golfzon con mazze in prestito e bar di cocktail, su Minsheng East Road (Songshan). Si paga a postazione, non a persona.",zh:"Tee Time 開球俱樂部",s:1,dur:"~1,5 h",cost:"NT$1.000 l’ora (box privato NT$1.500)"}],
 hrs:[["Longshan Temple","6:00–22:00"],["Bopiliao","esterni sempre, mostre di giorno"],["Ximending","negozi fino alle 22 circa"]],
 eat:[["Lu rou fan","Il comfort food di Taipei."],["Pollo ai tre bicchieri (三杯雞)","Il piatto simbolo dei rè chǎo: salsa di soia, olio di sesamo, vino di riso e basilico."],["Vermicelli di Ay-Chung","Brodo denso, si mangiano in piedi."],["Taiwan Beer","La birra nazionale, ghiacciata."]],
 rain:"Arcade e Red House sono al coperto. Se Tee Time è pieno: karaoke in saletta privata a Ximending.",
@@ -944,7 +952,7 @@ function btIt(){return BT.drink[bt.drink][0]+", "+BT.size[bt.size][0].toLowerCas
 var BK=[
  {id:"hsr",u:"#c8352b",w:"Subito: vendite aperte",n:"Treno veloce Taipei ↔ Tainan",d:"Mer 6 gen, andata ~7:30, ritorno ~19:30. App T Express, oppure sconto stranieri su Klook/KKday. ~77 € A/R a testa.",url:"https://www.thsrc.com.tw/en",ul:"Sito HSR"},
  {id:"cena",u:"#c8352b",w:"Subito",n:"Cena importante di sabato",d:"Sab 9 gen, ~20:15 a Xinyi, dopo il Taipei 101.",url:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Michelin restaurant Xinyi Taipei"),ul:"Cerca a Xinyi"},
- {id:"tee",u:"#d99a2b",w:"1–2 settimane prima",n:"Tee Time, simulatore di golf",d:"Dom 3 gen, ~21:00. Verificate indirizzo e tariffe.",url:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Tee Time indoor golf Taipei"),ul:"Trova su Maps"},
+ {id:"tee",u:"#d99a2b",w:"1–2 settimane prima",n:"Tee Time, simulatore di golf",d:"Dom 3 gen, ~21:00, Minsheng East Road sez. 3. NT$1.000 l’ora a postazione. Tel. (02) 2546-0606.",url:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Tee Time indoor golf Taipei"),ul:"Trova su Maps"},
  {id:"alch",u:"#d99a2b",w:"1–2 settimane prima",n:"Alchemy",d:"Sab 9 gen, ~22:00. Ounce dopo, senza prenotazione.",url:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent("Alchemy bar Xinyi Taipei"),ul:"Trova su Maps"},
  {id:"npm",u:"#d99a2b",w:"1–2 settimane prima",n:"National Palace Museum",d:"Gio 7 gen, all’apertura. NT$350 a testa online.",url:"https://www.npm.gov.tw/en/",ul:"Sito del museo"},
  {id:"plg",u:"#2e7d6b",w:"Da decidere",n:"Basket: Pilots contro Braves",d:"Dom 10 gen ore 17 al Taoyuan City Arena, sulla strada per l’aeroporto. Al posto di Elephant Mountain, se decidete di andarci.",url:"https://ticket.ibon.com.tw/ActivityInfo/Details/39989",ul:"Biglietti ibon"},
@@ -1881,6 +1889,7 @@ function openDetail(o){ensureBS();var bs=$("bs");
  if(o.what)h+='<div class="dsec2"><b>Cos’è</b><p>'+o.what+'</p></div>';
  if(o.d)h+='<div class="dsec2"><b>'+(o.food?'Com’è':'Cosa fate')+'</b><p>'+o.d+'</p></div>';
  if(o.x)h+='<div class="tip">💡 '+o.x+'</div>';
+ h+=picksHTML(o.picks,true);
  h+='<div class="acts" style="margin-top:14px">'+(o.zh?'<a class="act" href="'+mapUrl(o.zh)+'" target="_blank" rel="noopener">📍 Mappa</a><button class="act zh" data-zh="'+o.zh+'" data-it="'+o.n+'">🀄 Mostra al tassista</button>':'')+'<a class="act" href="'+photosUrl(o.q)+'" target="_blank" rel="noopener">📷 Altre foto</a><span id="dwk"></span></div><p class="dsrc" id="dsrc"></p></div>';
  bs.innerHTML=h;bs.scrollTop=0;$("bsback").classList.add("on");bs.classList.add("on");
  wkFetch(o.wk).then(function(w){var box=$("dimg");if(!box||bs.getAttribute("data-k")!==o.k)return;var ld=box.querySelector(".dload");if(ld)ld.remove();
@@ -1889,9 +1898,9 @@ function openDetail(o){ensureBS();var bs=$("bs");
  bs.setAttribute("data-k",o.k);
 }
 function stopDetail(n,i){var d=D[n-1],s=d.it[i],inf=INFO[s.n]||[[],""];
- openDetail({k:"s"+n+"-"+i,n:s.n,zh:s.zh,t:s.t,dur:s.dur,cost:s.cost,d:s.d,x:s.x,what:inf[1],wk:inf[0],c:d.c,scene:n,q:(s.zh&&s.zh!==HOTEL.zh?s.zh:s.n)+" Taiwan"})}
+ openDetail({k:"s"+n+"-"+i,n:s.n,zh:s.zh,t:s.t,dur:s.dur,cost:s.cost,d:s.d,x:s.x,what:inf[1],wk:inf[0],c:d.c,scene:n,picks:PICKS[s.n],q:(s.zh&&s.zh!==HOTEL.zh?s.zh:s.n)+" Taiwan"})}
 function foodDetail(n,i){var d=D[n-1],e=d.eat[i],inf=FOOD[e[0]]||[[],""];
- openDetail({k:"f"+n+"-"+i,n:e[0],d:e[1],what:inf[1],wk:inf[0],c:d.c,scene:n,food:1,q:e[0]+" Taiwan cibo"})}
+ openDetail({k:"f"+n+"-"+i,n:e[0],d:e[1],what:inf[1],wk:inf[0],c:d.c,scene:n,food:1,picks:FOODP[e[0]],q:e[0]+" Taiwan cibo"})}
 
 /* miniature nella linea del tempo */
 var thObs=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;thObs.unobserve(e.target);var el=e.target,cands=JSON.parse(el.getAttribute("data-wk")||"[]");
@@ -1901,7 +1910,8 @@ function decorateDay(){var v=$("v-giorno"),n=lastDay,d=D[n-1];if(!d)return;
   var body=s.children[1];if(!body)return;
   [].forEach.call(body.querySelectorAll(".exp,.more"),function(x){x.remove()});
   if(inf&&inf[0].length&&thObs){var th=document.createElement("span");th.className="sthumb";th.setAttribute("data-wk",JSON.stringify(inf[0]));s.appendChild(th);thObs.observe(th)}
-  if(inf||st.x){s.classList.add("tap");var b=body.querySelector("b");if(b)b.insertAdjacentHTML("beforeend",'<span class="go">›</span>')}});
+  if(PICKS[st.n]&&!body.querySelector(".picks")){var pp=body.querySelector("p");if(pp)pp.insertAdjacentHTML("afterend",picksHTML(PICKS[st.n]))}
+  if(inf||st.x||PICKS[st.n]){s.classList.add("tap");var b=body.querySelector("b");if(b)b.insertAdjacentHTML("beforeend",'<span class="go">›</span>')}});
  [].forEach.call(v.querySelectorAll(".mini"),function(m,i){if(m.closest(".dsticky"))return;m.classList.add("tap");m.setAttribute("data-food",i)});
 }
 if(window.MutationObserver)new MutationObserver(function(){decorateDay()}).observe($("v-giorno"),{childList:true,subtree:false});
@@ -1912,6 +1922,44 @@ document.addEventListener("click",function(e){
 /* chiudere la scheda trascinando giù */
 (function(){var y0=0,drag=false;document.addEventListener("touchstart",function(e){var bs=e.target.closest&&e.target.closest("#bs");if(bs&&bs.scrollTop<=0){y0=e.touches[0].clientY;drag=true}},{passive:true});
  document.addEventListener("touchend",function(e){if(!drag)return;drag=false;if(e.changedTouches[0].clientY-y0>90)closeBS()},{passive:true});})();
+
+/* ===================== PREZZI ANCHE IN EURO ===================== */
+function eurFmt(v){return v<10?(Math.round(v*10)/10).toString().replace(".",","):String(Math.round(v))}
+function eurify(s){if(typeof s!=="string"||s.indexOf("NT$")<0)return s;
+ return s.replace(/NT\$\s?(\d{1,3}(?:\.\d{3})+|\d+)(?:\s?[–-]\s?(\d{1,3}(?:\.\d{3})+|\d+))?/g,function(m,a,b,off,all){var after=all.slice(off+m.length,off+m.length+14);if(/^\s*\(\s*~?\d[^)]*€/.test(after))return m;
+  var r=+rate||35,x=+a.replace(/\./g,"")/r,y=b?+b.replace(/\./g,"")/r:null;return m+" (~"+eurFmt(x)+(y!=null?"–"+eurFmt(y):"")+" €)"})}
+(function(){D.forEach(function(d){d.it.forEach(function(s){["d","x","cost"].forEach(function(k){if(s[k])s[k]=eurify(s[k])})});d.eat.forEach(function(e){e[1]=eurify(e[1])});d.hrs.forEach(function(h){h[1]=eurify(h[1])});d.rain=eurify(d.rain)});
+ BK.forEach(function(b){b.d=eurify(b.d)});})();
+
+/* ===================== DOVE ANDARE ===================== */
+/* [nome, ricerca per Google Maps, nota] */
+var PICKS={
+"Bagagli in hotel":[["Yonghe Soy Milk King (永和豆漿大王)","永和豆漿大王 復興南路","La colazionaria più famosa di Taipei dopo Fu Hang, su Fuxing South Road vicino alla metro Da’an: dan bing, latte di soia, youtiao."],["Un 早餐店 sotto l’hotel","早餐店 忠孝敦化","Le colazionerie di quartiere intorno a Zhongxiao Dunhua: si indica il piatto sul menu illustrato, NT$40–80 a testa."]],
+"Massaggio ai piedi":[["Ci Mu Shou Zu Foot Massage (慈母手足)","慈母手足 忠孝東路四段216巷19弄19號","A due passi dall’hotel, 4,8 su 172 recensioni. Meglio prenotare: (02) 2711-9957."],["Ruì Tíng Foot & Body Wellness Center (瑞庭)","2F No.184 Sec 2 Xinyi Rd Taipei","Su Xinyi Road, vicino a Yongkang Street: 4,4 su Klook, pulito e tranquillo."]],
+"Ciyou Temple e Raohe":[["Fuzhou Shizu Pepper Bun (福州世祖胡椒餅)","福州世祖胡椒餅 饒河","All’ingresso del mercato, accanto al tempio: il pane al pepe Bib Gourmand. Si fa la fila, scorre veloce."],["Chen Dong Herbal Ribs (陳董藥燉排骨)","陳董藥燉排骨 饒河","La zuppa di costine alle erbe, anche questa Bib Gourmand."]],
+"Pranzo a Wanhua":[["Wang’s Broth (小王煮瓜)","小王煮瓜 華西街","Bib Gourmand, nel mercato di Huaxi Street a 5 minuti da Longshan: lu rou fan “oro nero” con funghi."],["Yi Jia Zi (一甲子餐飲)","一甲子餐飲 康定路","Tavola calda storica vicino a Bopiliao, Bib Gourmand: riso con maiale brasato e zuppe."]],
+"Ximending":[["Ay-Chung Flour-Rice Noodle (阿宗麵線)","阿宗麵線 西門","Dal 1975, solo un piatto: vermicelli in brodo denso, ciotola piccola NT$50, grande NT$65. Si mangia in piedi."],["Lao Shan Dong Beef Noodles (老山東牛肉家常麵店)","老山東牛肉家常麵店 萬年大樓","Nel seminterrato del Wannian Building: noodles al manzo Bib Gourmand da sei anni di fila."]],
+"Cena in un rè chǎo (熱炒)":[["Pin Xian 100 (品鮮100元熱炒)","品鮮 100元 熱炒 中山","Nella zona dei rè chǎo di Zhongshan, tra Civic Blvd e Xinsheng Road, sulla strada per Tee Time: piatti a prezzo fisso."],["Pin Xian Seafood (品鱻海鮮熱炒店)","品鱻海鮮熱炒店","A Da’an, tra i rè chǎo più apprezzati della città: tanti piatti piccoli, servizio velocissimo. Solo contanti, meglio prenotare."]],
+"Tee Time, simulatore di golf":[["Tee Time 開球俱樂部","Tee Time 開球俱樂部 民生東路三段","B1 di un palazzo su Minsheng East Road sez. 3, a ~10 minuti a piedi dalla metro Zhongshan Elementary School. Aperto fino all’1 (ven–sab fino alle 2). Mazze in prestito gratis. Tel. (02) 2546-0606."]],
+"Jiufen al tramonto":[["A-Gan Yi Taro Balls (阿柑姨芋圓)","阿柑姨芋圓 九份","In cima alle scale, con la sala che guarda la valle e il mare: le palline di taro più famose."],["Lai Ah-Po Taro Balls (賴阿婆芋圓)","賴阿婆芋圓 九份","Lungo Old Street, l’alternativa storica se da A-Gan c’è troppa coda."]],
+"Pranzo a Dadaocheng":[["Cisheng Temple food stalls (慈聖宮 廟口小吃)","慈聖宮 大稻埕","Banchi storici sotto i grandi baniani davanti al tempio, a due passi da Dihua Street: zuppe, riso, fritti."],["Min Le Swordfish Rice Noodle (民樂旗魚米粉)","民樂旗魚米粉","Bib Gourmand: zuppa di vermicelli con pesce spada e frittelle, solo mattina e pranzo."]],
+"Night market di Ningxia":[["Liu Yu Zi (劉芋仔)","劉芋仔 寧夏","Le palline di taro fritte con tuorlo salato, Bib Gourmand: la fila più lunga del mercato."],["Lai Ji Oyster Omelette (賴雞蛋蚵仔煎)","賴雞蛋蚵仔煎","La frittata di ostriche Bib Gourmand, con tavoli all’interno."]],
+"Zuppa di manzo":[["A Cun Beef Soup (阿村第二代牛肉湯)","阿村第二代牛肉湯 保安路","La più famosa di Tainan, in Bao’an Road. Il mercoledì apre dalle 4 a mezzogiorno."],["Hsi Lo Tien Beef Soup (西羅殿牛肉湯)","西羅殿牛肉湯","Bib Gourmand, 4:30–13:00. Brodo pepato, menu in inglese, e con la zuppa il lu rou fan in omaggio."]],
+"Anping Old Street":[["Chou’s Shrimp Rolls (周氏蝦捲)","周氏蝦捲 安平","Il locale storico degli involtini di gamberi fritti."]],
+"Pranzo nella Old Street":[["Wenhua A-gei (文化阿給)","文化阿給 淡水","Il locale più famoso per l’a-gei, in una traversa di Old Street verso Oxford College."],["Kekou Fish Balls (可口魚丸)","可口魚丸 淡水","Zuppa di polpette di pesce ripiene, storica, lungo Old Street."]],
+"Pranzo al porto di Guihou":[["Guihou Fishermen’s Market (龜吼漁夫市集)","龜吼漁夫市集","Ristrutturato nel 2025: al piano terra il pesce fresco, al primo piano i banchi che lo cucinano. 10:00–19:00."],["Turtle Roar Small Fishing Village Live Seafood (龜吼小漁村活海鮮)","新北市萬里區漁澳路63號","4,1 su 1.690 recensioni: consigliano i piatti giusti invece dei più cari. Piatti da NT$200 a 1.200."]],
+"Dianji Temple e Miaokou":[["Wu’s Ding Bian Cuo (吳家鼎邊趖)","吳家鼎邊趖 廟口","Il banco storico del ding bian cuo, la specialità di Keelung."],["Panino nutriente (營養三明治)","營養三明治 基隆廟口","Il banco del panino fritto con uovo e maionese: il simbolo del mercato."]],
+"Pranzo leggero":[["Huang Chi Lu Rou Fan (黃記滷肉飯)","Huang Chi Lu Rou Fan Lane 183 Section 2 Zhongshan North Road","Bib Gourmand a Zhongshan, 15 minuti a piedi da Xingtian: lu rou fan e cavolo brasato. Sabato 11:30–20:20."]],
+"Tè al tramonto":[["Yao Yue Teahouse (邀月茶坊)","邀月茶坊","Aperta 24 ore, tavoli all’aperto con vista sulla valle. A 20–25 minuti a piedi dalla stazione Maokong. Tel. (02) 2939-2025."],["Liujixiang (六季香)","六季香 貓空","Casa da tè con piantagione propria e vista sulle colline, più vicina alla funivia."]],
+"Cena importante":[["Mountain and Sea House (山海樓)","山海樓 仁愛路","Una stella Michelin, cucina taiwanese di banchetto. Menu individuali da NT$2.980 e menu vegetariano per Effi (chiedere niente alghe). Tel. (02) 2351-3345."],["Ristoranti Michelin a Xinyi","Michelin restaurant Xinyi Taipei","Per cercare altre opzioni vicino al Taipei 101."]],
+"Souvenir":[["SunnyHills (微熱山丘)","微熱山丘 民生公園","Torte all’ananas con ananas vero, in un edificio di design: offrono assaggio e tè."],["Chia Te Bakery (佳德鳳梨酥)","佳德鳳梨酥 南京東路五段","La pasticceria più famosa per le torte all’ananas classiche: c’è sempre la fila, scorre."]]
+};
+var FOODP={"Ultimo tè alle perle":[["Chun Shui Tang (春水堂)","春水堂 信義","La catena che dice di aver inventato il bubble tea: sala da tè con tavoli, ottimo anche il cibo."],["Tiger Sugar (老虎堂)","老虎堂 信義","Il famoso latte allo zucchero di canna con le perle, a strisce “tigrate”."]]};
+(function(){for(var k in PICKS)PICKS[k].forEach(function(p){p[2]=eurify(p[2])})})();
+function picksHTML(list,full){if(!list||!list.length)return "";
+ if(!full)return '<div class="picks">📍 '+list.map(function(p){return '<a href="'+mapUrl(p[1])+'" target="_blank" rel="noopener">'+p[0].replace(/\s*\(.*\)$/,"")+'</a>'}).join(" · ")+'</div>';
+ return '<div class="dsec2"><b>Dove andare</b>'+list.map(function(p){return '<div class="pick"><div><strong>'+p[0]+'</strong><p>'+p[2]+'</p></div><a class="act" href="'+mapUrl(p[1])+'" target="_blank" rel="noopener">📍</a></div>'}).join("")+'</div>'}
+(function(){[INFO,FOOD].forEach(function(o){for(var k in o)o[k][1]=eurify(o[k][1])});for(var k in FOODP)FOODP[k].forEach(function(p){p[2]=eurify(p[2])})})();
 
 window.addEventListener("hashchange",function(){navigate()});
 badge();clock();route();connect();
