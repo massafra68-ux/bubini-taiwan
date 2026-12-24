@@ -633,9 +633,12 @@ body.oncover{overflow:hidden}
 .bs{max-height:88vh}
 .tl .stop.tap{cursor:pointer}
 .tl .stop .go{margin-left:6px;color:var(--muted);font-weight:400}
-.tl .stop:has(.sthumb){grid-template-columns:58px 1fr 54px}
-.sthumb{width:54px;height:54px;border-radius:12px;background:var(--chip) center/cover no-repeat;align-self:start;margin-top:2px;opacity:0;transition:opacity .4s}
+.sthumb{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:var(--chip) center/cover no-repeat;margin:8px 0 6px;opacity:.5;transition:opacity .4s}
 .sthumb.has{opacity:1}
+.tl .stop p{-webkit-line-clamp:unset!important;display:block!important;overflow:visible!important}
+.tl .stop{padding-top:16px;padding-bottom:16px}
+.tl .stop b{font-size:17px}
+.tl .stop .meta{margin-top:8px}
 #v-giorno .mini.tap{cursor:pointer}
 #v-giorno .mini.tap::after{content:"›";margin-left:auto;color:var(--muted);font-size:20px;align-self:center}
 #v-giorno .mini.tap:active{background:var(--chip)}
@@ -1877,7 +1880,7 @@ function wkFetch(cands){var key=(cands||[]).join("|");if(!key)return Promise.res
    var o={img:j.thumbnail?j.thumbnail.source:null,url:j.content_urls&&j.content_urls.mobile?j.content_urls.mobile.page:null,title:j.title};
    return fetch("https://en.wikipedia.org/w/api.php?action=query&prop=langlinks&lllang=it&format=json&origin=*&titles="+encodeURIComponent(j.title)).then(function(r){return r.json()}).then(function(q){var ps=q.query&&q.query.pages,it=null;for(var k in ps){var ll=ps[k].langlinks;if(ll&&ll[0])it=ll[0]["*"]}if(it)o.itUrl="https://it.m.wikipedia.org/wiki/"+encodeURIComponent(it.replace(/ /g,"_"));return o}).catch(function(){return o})}).catch(function(){return next()})}
  WKP[key]=next().then(function(o){WKC[key]=o;W("bubini-wk",WKC);delete WKP[key];return o},function(){delete WKP[key];return null});return WKP[key]}
-function bigImg(u){return u?u.replace(/\/(\d+)px-/,"/800px-"):u}
+function sizedImg(u,w){return u&&/\/\d+px-/.test(u)?u.replace(/\/(\d+)px-/,"/"+w+"px-"):u}
 function photosUrl(q){return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q)}
 
 /* scheda */
@@ -1893,7 +1896,7 @@ function openDetail(o){ensureBS();var bs=$("bs");
  h+='<div class="acts" style="margin-top:14px">'+(o.zh?'<a class="act" href="'+mapUrl(o.zh)+'" target="_blank" rel="noopener">📍 Mappa</a><button class="act zh" data-zh="'+o.zh+'" data-it="'+o.n+'">🀄 Mostra al tassista</button>':'')+'<a class="act" href="'+photosUrl(o.q)+'" target="_blank" rel="noopener">📷 Altre foto</a><span id="dwk"></span></div><p class="dsrc" id="dsrc"></p></div>';
  bs.innerHTML=h;bs.scrollTop=0;$("bsback").classList.add("on");bs.classList.add("on");
  wkFetch(o.wk).then(function(w){var box=$("dimg");if(!box||bs.getAttribute("data-k")!==o.k)return;var ld=box.querySelector(".dload");if(ld)ld.remove();
-  if(w&&w.img){var im=new Image();im.alt=o.n;im.onload=function(){box.classList.add("has");box.appendChild(im)};im.src=bigImg(w.img)}
+  if(w&&w.img){var im=new Image();im.alt=o.n;im.onload=function(){box.classList.add("has");if(!im.parentNode)box.appendChild(im);var hi=sizedImg(w.img,960);if(hi!==w.img&&!im._up){im._up=1;var big=new Image();big.onload=function(){im.src=hi};big.src=hi}};im.onerror=function(){if(im._up)return;};im.src=w.img}
   if(w&&(w.itUrl||w.url)){$("dwk").innerHTML='<a class="act" href="'+(w.itUrl||w.url)+'" target="_blank" rel="noopener">📖 Wikipedia</a>';$("dsrc").textContent=w.img?"Foto: Wikipedia / Wikimedia Commons":""}});
  bs.setAttribute("data-k",o.k);
 }
@@ -1904,12 +1907,13 @@ function foodDetail(n,i){var d=D[n-1],e=d.eat[i],inf=FOOD[e[0]]||[[],""];
 
 /* miniature nella linea del tempo */
 var thObs=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;thObs.unobserve(e.target);var el=e.target,cands=JSON.parse(el.getAttribute("data-wk")||"[]");
- wkFetch(cands).then(function(w){if(w&&w.img){el.style.backgroundImage="url('"+w.img+"')";el.classList.add("has")}})})},{rootMargin:"200px"}):null;
+ wkFetch(cands).then(function(w){if(w&&w.img){var hi=sizedImg(w.img,500),t=new Image();t.onload=function(){el.style.backgroundImage="url('"+hi+"')";el.classList.add("has")};t.onerror=function(){el.style.backgroundImage="url('"+w.img+"')";el.classList.add("has")};t.src=hi}else el.remove()})})},{rootMargin:"200px"}):null;
 function decorateDay(){var v=$("v-giorno"),n=lastDay,d=D[n-1];if(!d)return;
  [].forEach.call(v.querySelectorAll(".tl .stop"),function(s,i){if(s.hasAttribute("data-i"))return;s.setAttribute("data-i",i);var st=d.it[i],inf=INFO[st.n];
   var body=s.children[1];if(!body)return;
-  [].forEach.call(body.querySelectorAll(".exp,.more"),function(x){x.remove()});
-  if(inf&&inf[0].length&&thObs){var th=document.createElement("span");th.className="sthumb";th.setAttribute("data-wk",JSON.stringify(inf[0]));s.appendChild(th);thObs.observe(th)}
+  [].forEach.call(body.querySelectorAll(".more"),function(x){var m=x.querySelector(".meta");if(m)body.appendChild(m);x.remove()});[].forEach.call(body.querySelectorAll(".exp"),function(x){x.remove()});
+  if(!body.querySelector(".meta")&&(st.dur||st.cost)){body.insertAdjacentHTML("beforeend",'<div class="meta">'+(st.dur?'<span>⏱ '+st.dur+'</span>':'')+(st.cost?'<span>💰 '+st.cost+'</span>':'')+'</div>')}
+  if(inf&&inf[0].length&&thObs){var th=document.createElement("span");th.className="sthumb";th.setAttribute("data-wk",JSON.stringify(inf[0]));var tb=body.querySelector("b");if(tb)tb.insertAdjacentElement("afterend",th);else body.appendChild(th);thObs.observe(th)}
   if(PICKS[st.n]&&!body.querySelector(".picks")){var pp=body.querySelector("p");if(pp)pp.insertAdjacentHTML("afterend",picksHTML(PICKS[st.n]))}
   if(inf||st.x||PICKS[st.n]){s.classList.add("tap");var b=body.querySelector("b");if(b)b.insertAdjacentHTML("beforeend",'<span class="go">›</span>')}});
  [].forEach.call(v.querySelectorAll(".mini"),function(m,i){if(m.closest(".dsticky"))return;m.classList.add("tap");m.setAttribute("data-food",i)});
