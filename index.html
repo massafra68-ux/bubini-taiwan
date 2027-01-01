@@ -650,6 +650,20 @@ body.oncover{overflow:hidden}
 .pick strong{display:block;font-size:15px}
 .pick p{font-size:13.5px;color:var(--muted);margin-top:2px}
 .pick .act{flex-shrink:0;padding:7px 10px}
+#fxbtn{position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:16;border:0;border-radius:999px;padding:9px 13px;font:600 13px/1 inherit;font-family:inherit;background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#fxsheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+#fxsheet[hidden]{display:none}
+#fxsheet .fxbox{width:100%;max-width:520px;background:var(--card);color:var(--text);border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+#fxsheet .fxhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:16px}
+#fxsheet .fxhead button{border:0;background:none;color:var(--muted);font-size:18px;padding:4px 8px}
+#fxsheet .fxrow{display:flex;align-items:center;gap:10px;margin:8px 0}
+#fxsheet .fxrow label{width:44px;font-weight:700;color:var(--muted)}
+#fxsheet .fxrow input{flex:1;font:inherit;font-size:24px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);min-width:0}
+#fxsheet .fxchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#fxsheet .fxchips button{border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:999px;padding:6px 11px;font:inherit;font-size:13px}
+#fxsheet .fxrate{font-size:12.5px;color:var(--muted)}
+#fxsheet .fxrate input{width:60px;font:inherit;font-size:13px;padding:3px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+@media print{#fxbtn,#fxsheet{display:none!important}}
 </style>
 </head>
 <body>
@@ -971,7 +985,7 @@ var BK=[
 ];
 var PACK=["Passaporti","Carte d’imbarco EVA offline","Adattatore A/B (quello di New York)","Power bank nel bagaglio a mano","Giacca leggera impermeabile","Felpe o maglioni leggeri","Scarpe antiscivolo per Jiufen","Ombrello pieghevole","Un capo carino per sabato sera","Fazzoletti e salviette per i night market","Gel igienizzante","Farmaci personali e fermenti lattici","Borraccia","Cuffie per il volo"];
 
-var rate=S("bubini-rate",35);
+var rate=S("bubini-rate",36.5);if(+rate===35){rate=36.5;W("bubini-rate",36.5)}
 var XP=[["🦶","Massaggio ai piedi",1],["🥟","Xiaolongbao da Din Tai Fung",1],["🔮","Chiedere sì o no agli dei con i jiaobei",2],["🕹️","Vincere alla claw machine",2],["⚾","Gabbia di battuta",2],["🍻","Cena in un rè chǎo con Taiwan Beer",2],["⛳","9 buche al simulatore",2],["🏮","Far volare una lanterna",3],["🐱","Coccolare un gatto a Houtong",3],["🧵","Filo rosso di Yue Lao",4],["🍓","Raccogliere le fragole",4],["🚄","Treno a 300 km/h",5],["🍦","Gelato da Miyahara",5],["🚲","In YouBike lungo il fiume",6],["🍸","Entrare in uno speakeasy",6],["🎤","Stand-up dal vivo a Taipei",6],["🛸","Vedere le case UFO",7],["🦆","Anatra al tempio di Jinshan",7],["🎳","Strike al bowling fluorescente",7],["🙏","Farsi leggere il futuro",8],["🚠","Funivia col fondo di vetro",8],["🏙️","Il pendolo del Taipei 101",8],["🧋","Ordinare il bubble tea in cinese",0],["🌶️","Assaggiare il tofu puzzolente",0],["🗣️","Dire xièxie senza sbagliare tono",0]];
 var CATS=[["cibo","🍜","Cibo"],["trasporti","🚇","Trasporti"],["ingressi","🎟️","Ingressi"],["shopping","🛍️","Shopping"],["bar","🍸","Bar"],["altro","✨","Altro"]];
 var BUDGET=1200;
@@ -1994,6 +2008,31 @@ function picksHTML(list,full){if(!list||!list.length)return "";
  if(!full)return '<div class="picks">📍 '+list.map(function(p){return '<a href="'+mapUrl(p[1])+'" target="_blank" rel="noopener">'+p[0].replace(/\s*\(.*\)$/,"")+'</a>'}).join(" · ")+'</div>';
  return '<div class="dsec2"><b>Dove andare</b>'+list.map(function(p){return '<div class="pick"><div><strong>'+p[0]+'</strong><p>'+p[2]+'</p></div><a class="act" href="'+mapUrl(p[1])+'" target="_blank" rel="noopener">📍</a></div>'}).join("")+'</div>'}
 (function(){[INFO,FOOD].forEach(function(o){for(var k in o)o[k][1]=eurify(o[k][1])});for(var k in FOODP)FOODP[k].forEach(function(p){p[2]=eurify(p[2])})})();
+
+/* ===================== CONVERTITORE RAPIDO ===================== */
+(function(){
+ var b=document.createElement("button");b.id="fxbtn";b.type="button";b.setAttribute("aria-label","Convertitore NT$ ⇄ €");b.textContent="NT$⇄€";
+ var sh=document.createElement("div");sh.id="fxsheet";sh.hidden=true;
+ sh.innerHTML='<div class="fxbox" role="dialog" aria-label="Convertitore"><div class="fxhead"><b>Convertitore</b><button type="button" id="fxx" aria-label="Chiudi">✕</button></div>'+
+  '<div class="fxrow"><label for="fxn">NT$</label><input id="fxn" inputmode="decimal" autocomplete="off" placeholder="0"></div>'+
+  '<div class="fxrow"><label for="fxe">€</label><input id="fxe" inputmode="decimal" autocomplete="off" placeholder="0"></div>'+
+  '<div class="fxchips">'+[100,200,500,1000,1400,2000,5000].map(function(v){return '<button type="button" data-fx="'+v+'">'+v.toLocaleString("it-IT")+'</button>'}).join("")+'</div>'+
+  '<div class="fxrate">1 € = <input id="fxr" inputmode="decimal"> NT$ <span>· 100 NT$ ≈ <b id="fx100"></b> €</span></div></div>';
+ document.body.appendChild(b);document.body.appendChild(sh);
+ var n=sh.querySelector("#fxn"),e=sh.querySelector("#fxe"),r=sh.querySelector("#fxr"),h=sh.querySelector("#fx100");
+ function num(s){return parseFloat(String(s).replace(/\./g,"").replace(",","."))}
+ function f2(v){return isFinite(v)?(Math.round(v*100)/100).toLocaleString("it-IT",{maximumFractionDigits:2}):""}
+ function upd100(){h.textContent=f2(100/(rate||36.5))}
+ function fromN(){var v=num(n.value);e.value=isNaN(v)?"":f2(v/(rate||36.5))}
+ function fromE(){var v=parseFloat(String(e.value).replace(",","."));n.value=isNaN(v)?"":Math.round(v*(rate||36.5)).toLocaleString("it-IT")}
+ function open(){r.value=String(rate).replace(".",",");upd100();sh.hidden=false;setTimeout(function(){n.focus()},50)}
+ function close(){sh.hidden=true}
+ b.addEventListener("click",open);sh.querySelector("#fxx").addEventListener("click",close);
+ sh.addEventListener("click",function(ev){if(ev.target===sh)close();var c=ev.target.closest("[data-fx]");if(c){n.value=(+c.getAttribute("data-fx")).toLocaleString("it-IT");fromN()}});
+ n.addEventListener("input",fromN);e.addEventListener("input",fromE);
+ r.addEventListener("input",function(){var v=parseFloat(String(r.value).replace(",","."));if(v>0){rate=v;W("bubini-rate",v);upd100();fromN()}});
+ document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!sh.hidden)close()});
+})();
 
 window.addEventListener("hashchange",function(){navigate()});
 badge();clock();route();connect();
