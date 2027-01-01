@@ -1148,15 +1148,14 @@ function renderSpeseOld(){
  var h=seg4("spese")+syncLine();
  h+='<div class="card"><div class="bignum"><b>'+fmtE(te)+'</b><small>'+fmtN(tot)+' in due</small></div><div class="prog"><span style="width:'+pct+'%;background:'+(pct>90?'var(--accent)':'var(--jade)')+'"></span></div><small class="muted">'+pct+'% del budget di '+BUDGET+' € (600 € a testa, voli e hotel esclusi)</small>';
  var diff=(paid.Gian-paid.Effi)/2;
- if(tot)h+='<p style="font-size:14px;margin-top:10px">'+(Math.abs(diff)<1?'Siete pari. 🤝':('<b>'+(diff>0?'Effi deve a Gian':'Gian deve a Effi')+' '+fmtE(eur(Math.abs(diff)))+'</b> <span class="muted">('+fmtN(Math.abs(diff))+')</span>'))+'</p>';
  h+='</div>';
  h+='<div class="sec">Nuova spesa</div><div class="card form"><div class="two"><div><label for="exn">NT$</label><input id="exn" inputmode="decimal" placeholder="350" autocomplete="off"></div><div><label for="exw">Cosa</label><input id="exw" type="text" placeholder="Xiaolongbao" maxlength="60" autocomplete="off"></div></div>';
  h+='<div><label>Categoria</label><div class="chips2">'+CATS.map(function(c){return '<button data-cat="'+c[0]+'" aria-pressed="'+(exCat===c[0])+'">'+c[1]+' '+c[2]+'</button>'}).join("")+'</div></div>';
- h+='<div><label>Ha pagato</label><div class="chips2">'+["Gian","Effi"].map(function(w){return '<button data-who="'+w+'" aria-pressed="'+(exWho===w)+'">'+w+'</button>'}).join("")+'</div></div><div id="exeur" class="muted" style="font-size:13px"></div><button class="primary" id="exadd">Aggiungi</button></div>';
+ h+='<div id="exeur" class="muted" style="font-size:13px"></div><button class="primary" id="exadd">Aggiungi</button></div>';
  if(tot){h+='<div class="sec">Per categoria</div><div class="card">'+CATS.filter(function(c){return by[c[0]]}).map(function(c){return '<div class="cbar"><span>'+c[1]+' '+c[2]+'</span><span class="tr"><span style="width:'+Math.round(by[c[0]]/tot*100)+'%"></span></span><span>'+fmtE(eur(by[c[0]]))+'</span></div>'}).join("")+'</div>'}
  var list=SP.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)}),groups={},order=[];
  list.forEach(function(e){var k=+e.day||0;if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(e)});
- if(list.length){h+='<div class="sec">Movimenti</div><div class="list">';order.forEach(function(k){h+='<div class="dayhead">'+(k?('Giorno '+k+' · '+D[k-1].date):'Prima del viaggio')+'</div>';groups[k].forEach(function(e){var c=CATS.filter(function(x){return x[0]===e.cat})[0]||CATS[5];h+='<div class="exp"><span class="e">'+c[1]+'</span><span class="t"><b>'+esc(e.what||c[2])+'</b><small>'+esc(e.who||"")+'</small></span><span class="v">'+fmtN(+e.ntd||0)+'<small>'+fmtE(eur(+e.ntd||0))+'</small></span><button class="del'+(delArm===e.id?' sure':'')+'" data-del="'+esc(e.id)+'">'+(delArm===e.id?'Elimina':'✕')+'</button></div>'})});h+='</div>'}
+ if(list.length){h+='<div class="sec">Movimenti</div><div class="list">';order.forEach(function(k){h+='<div class="dayhead">'+(k?('Giorno '+k+' · '+D[k-1].date):'Prima del viaggio')+'</div>';groups[k].forEach(function(e){var c=CATS.filter(function(x){return x[0]===e.cat})[0]||CATS[5];h+='<div class="exp"><span class="e">'+c[1]+'</span><span class="t"><b>'+esc(e.what||c[2])+'</b><small>'+esc(c[2])+'</small></span><span class="v">'+fmtN(+e.ntd||0)+'<small>'+fmtE(eur(+e.ntd||0))+'</small></span><button class="del'+(delArm===e.id?' sure':'')+'" data-del="'+esc(e.id)+'">'+(delArm===e.id?'Elimina':'✕')+'</button></div>'})});h+='</div>'}
  else h+='<p class="muted" style="font-size:14px;margin:14px 4px">Ancora nessuna spesa. Tenete la ricevuta del tax free a parte: qui basta il totale.</p>';
  $("v-spese").innerHTML=h;
 }
@@ -1570,8 +1569,7 @@ function renderMostra(){
 
 /* ---------- LISTE e INFO ---------- */
 function seg4(on){var L=[["prenota","Prenota"],["valigia","Valigia"],["spese","Spese"],["esperienze","Timbri"]];return '<div class="seg s4">'+L.map(function(x){return '<a href="#'+x[0]+'" aria-current="'+(on===x[0])+'">'+x[1]+'</a>'}).join("")+'</div>'}
-function renderSpese(){renderSpeseOld();var v=$("v-spese");
- v.insertAdjacentHTML("beforeend",'<div class="sec">Convertitore</div><div class="card"><div class="conv"><div><label for="ntd">NT$</label><input id="ntd" inputmode="decimal" value="1000"></div><div class="eq">=</div><div><label for="eur">€</label><input id="eur" inputmode="decimal"></div></div><div class="rate">Cambio: 1 € = <input id="rate" inputmode="decimal" value="'+rate+'"> NT$</div></div>');conv(true)}
+function renderSpese(){renderSpeseOld()}
 function renderInfo(){renderInfoOld();var drop=["Frasi utili","Convertitore","Aeroporto ↔ hotel","Meteo e budget"];if(/(netlify\.app|github\.io)$/.test(location.hostname))drop.push("Mettila sulla schermata Home");
  [].forEach.call(document.querySelectorAll("#v-info details.acc"),function(d){var t=d.querySelector("summary .t");if(t&&drop.indexOf(t.textContent)>=0)d.remove()});
  var h2=document.querySelector("#v-info .h2");if(h2)h2.remove();
@@ -1642,7 +1640,7 @@ function renderViaggio(){
  var h='<div class="sec" style="margin-top:4px">Le vostre liste</div><div class="list prep">';
  h+='<a href="#prenota"><span class="e">✅</span><span class="t"><b>Prenotazioni · '+bd+' di '+BK.length+'</b><small>'+(nextBk?'Prossima: '+nextBk.n:'Tutto prenotato 🎉')+'</small>'+prog(bd,BK.length)+'</span><span class="chev">›</span></a>';
  h+='<a href="#valigia"><span class="e">🧳</span><span class="t"><b>Valigia · '+pd+' di '+PACK.length+'</b><small>'+(pd===PACK.length?'Pronta!':'Spuntate man mano che preparate')+'</small>'+prog(pd,PACK.length)+'</span><span class="chev">›</span></a>';
- h+='<a href="#spese"><span class="e">💸</span><span class="t"><b>Spese'+(tot?' · '+fmtE(eur(tot)):'')+'</b><small>'+(tot?'spesi finora, in due':'Budget, chi deve a chi e convertitore')+'</small></span><span class="chev">›</span></a>';
+ h+='<a href="#spese"><span class="e">💸</span><span class="t"><b>Spese'+(tot?' · '+fmtE(eur(tot)):'')+'</b><small>'+(tot?'spesi finora, in due':'Budget e spese del viaggio')+'</small></span><span class="chev">›</span></a>';
  h+='<a href="#esperienze"><span class="e">🛂</span><span class="t"><b>Timbri · '+xd+' di '+XP.length+'</b><small>Il passaporto delle cose nuove</small>'+prog(xd,XP.length)+'</span><span class="chev">›</span></a></div>';
  h+='<div class="sec">Voli e hotel</div><div class="list trip"><div><small>Andata · ven 1 gen</small><b>BR096 · 11:00 MXP</b></div><div><small>Ritorno · dom 10 gen</small><b>BR095 · 23:10 TPE</b></div><div class="full"><small>Hotel · 2–10 gen · transfer dall’aeroporto prenotato</small><b>'+HOTEL.it+'</b><div class="acts"><a class="act" href="'+mapUrl(HOTEL.zh)+'" target="_blank" rel="noopener">📍 Mappa</a><button class="act zh" data-zh="'+HOTEL.zh+'" data-it="'+HOTEL.it+'">🀄 Mostra al tassista</button></div></div></div>';
  h+=wxStrip()||wxNow();
